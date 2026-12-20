@@ -17,6 +17,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
 import com.google.android.gms.ads.AdError;
+import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
@@ -33,6 +34,11 @@ public class MainActivity extends Activity {
     private static final String BANNER_ID = "ca-app-pub-3940256099942544/6300978111";
     private static final String INTER_ID = "ca-app-pub-3940256099942544/1033173712";
 
+    // Avisos de diagnóstico dos anúncios na tela. Coloque false quando tudo estiver certo.
+    private static final boolean DEBUG_ADS = true;
+    private String adMsg = "";
+    private boolean adFree = false;
+
     private WebView web;
     private AdView adView;
     private InterstitialAd inter;
@@ -47,6 +53,8 @@ public class MainActivity extends Activity {
                 : View.SYSTEM_UI_FLAG_VISIBLE);
     }
 
+    private void adMsg(String m) { adMsg = m; }
+
     private void adClosedJs() {
         web.evaluateJavascript("window.adClosed&&window.adClosed()", null);
     }
@@ -55,10 +63,10 @@ public class MainActivity extends Activity {
         InterstitialAd.load(this, INTER_ID, new AdRequest.Builder().build(),
                 new InterstitialAdLoadCallback() {
                     @Override
-                    public void onAdLoaded(InterstitialAd ad) { inter = ad; }
+                    public void onAdLoaded(InterstitialAd ad) { inter = ad; adMsg("Tela cheia carregou"); }
 
                     @Override
-                    public void onAdFailedToLoad(LoadAdError e) { inter = null; }
+                    public void onAdFailedToLoad(LoadAdError e) { inter = null; adMsg("Tela cheia falhou: " + e.getCode() + " " + e.getMessage()); }
                 });
     }
 
@@ -71,15 +79,44 @@ public class MainActivity extends Activity {
                     setRequestedOrientation(on ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                             : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
                     immersive(on);
-                    adView.setVisibility(on ? View.GONE : View.VISIBLE);
+                    adView.setVisibility((on || adFree) ? View.GONE : View.VISIBLE);
                 }
             });
+        }
+
+        @JavascriptInterface
+        public void setAdFree(final boolean f) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    adFree = f;
+                    adView.setVisibility((f || fsMode) ? View.GONE : View.VISIBLE);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void share(final String text) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("text/plain");
+                    i.putExtra(Intent.EXTRA_TEXT, text);
+                    startActivity(Intent.createChooser(i, "Compartilhar"));
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String adStatus() {
+            if (!DEBUG_ADS) return "";
+            return adFree ? "Anúncios desligados (conta sem anúncios)" : adMsg;
         }
 
         @JavascriptInterface
         public void showAd() {
             runOnUiThread(new Runnable() {
                 public void run() {
+                    if (adFree) { adClosedJs(); return; }
                     if (inter == null) { loadInter(); adClosedJs(); return; }
                     inter.setFullScreenContentCallback(new FullScreenContentCallback() {
                         @Override
@@ -123,6 +160,15 @@ public class MainActivity extends Activity {
         root.addView(adView, lp);
         setContentView(root);
 
+        adView.setAdListener(new AdListener() {
+            @Override
+            public void onAdLoaded() { adMsg("Banner carregou"); }
+
+            @Override
+            public void onAdFailedToLoad(LoadAdError e) {
+                adMsg("Banner falhou: " + e.getCode() + " " + e.getMessage());
+            }
+        });
         adView.loadAd(new AdRequest.Builder().build());
         loadInter();
 

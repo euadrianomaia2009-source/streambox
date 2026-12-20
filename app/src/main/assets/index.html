@@ -69,13 +69,22 @@ body.fs .bk2{display:none}
 .lb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4d8dff,#8b5cf6,#ff4d8d);animation:ld 2s ease-out forwards}
 @keyframes ld{to{width:100%}}
 #splash small{position:absolute;bottom:24px;color:#5d6d99;font-size:12px}
+.ac{display:grid;gap:8px}
+.ac input{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:12px;padding:12px;font-size:15px;width:100%;outline:0}
+.ac .r{display:flex;gap:8px}
+.ac .r button,.ac button.b2{flex:1;border:0;border-radius:12px;padding:11px;font-size:14px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--pu),var(--pk))}
+.ac button.sec2{background:var(--card);border:1px solid var(--bd);color:var(--tx)}
+.am{font-size:13px;margin-top:6px;min-height:16px}.am.ok{color:#4ade80}.am.er{color:#ff6b81}
+.code{font-size:26px;font-weight:800;letter-spacing:4px;text-align:center;padding:10px;background:var(--bg);border:1px dashed var(--bd);border-radius:12px;margin:8px 0}
+#adm{font-size:11px;color:#ffb800;padding:0 16px 4px}
 </style>
 </head>
 <body>
-<div id="splash"><svg viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4ed8"/><stop offset=".5" stop-color="#7c3aed"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#lg)"/><path d="M38 30v40l32-20z" fill="#fff"/></svg><h1>StreamBox</h1><p>Sua TV, do seu jeito</p><div class="lb"><i></i></div><small>Versão 1.0</small></div>
+<div id="splash"><svg viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4ed8"/><stop offset=".5" stop-color="#7c3aed"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#lg)"/><path d="M38 30v40l32-20z" fill="#fff"/></svg><h1>StreamBox</h1><p>Sua TV, do seu jeito</p><div class="lb"><i></i></div><small>Versão 1.1</small></div>
 <div id="home">
   <div class="sr"><span>🔍</span><input id="q" type="search" placeholder="Buscar no catálogo…"></div>
   <div class="tabs" id="tabs"></div>
+  <div id="adm"></div>
   <div id="sb"></div>
   <div id="main"></div>
 </div>
@@ -98,6 +107,89 @@ var PRE=[['https://iptv-org.github.io/iptv/countries/br.m3u','c'],['https://iptv
 var CAT={entertainment:'Entretenimento',news:'Notícias',kids:'Infantil',movies:'Filmes',series:'Séries',animation:'Animação',music:'Música',sports:'Esportes',documentary:'Documentários',comedy:'Comédia',general:'Geral',family:'Família',education:'Educação',religious:'Religião',culture:'Cultura',lifestyle:'Estilo de vida',science:'Ciência',classic:'Clássicos',undefined:'Geral'};
 var ORD=['Infantil','Animação','Séries','Filmes','Entretenimento','Documentários','Comédia','Família','Esportes','Música','Notícias'];
 try{items=JSON.parse(localStorage.getItem('sb2_items')||'[]');favs=JSON.parse(localStorage.getItem('sb2_favs')||'[]');bad=JSON.parse(localStorage.getItem('sb2_bad')||'{}')}catch(e){}
+
+var SB_URL='https://fozmzepmuyrdwkzilvsd.supabase.co',SB_KEY='sb_publishable_ShoGg15FsE80wtezwdklFg_T_0rJ2C6';
+var sess=null,stat=null,accMsg=['',''];
+try{sess=JSON.parse(localStorage.getItem('sb2_sess')||'null');stat=JSON.parse(localStorage.getItem('sb2_stat')||'null')}catch(e){}
+function saveAcc(){try{localStorage.setItem('sb2_sess',JSON.stringify(sess));localStorage.setItem('sb2_stat',JSON.stringify(stat))}catch(e){}}
+function sbf(path,body,tok){
+  var h={'apikey':SB_KEY,'Content-Type':'application/json'};if(tok)h['Authorization']='Bearer '+tok;
+  return fetch(SB_URL+path,{method:'POST',headers:h,body:JSON.stringify(body||{})}).then(function(r){return r.text().then(function(t){var j=t;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw {st:r.status,j:j};return j})});
+}
+function errTxt(e){
+  if(!e||e.st===undefined)return 'Sem internet. Tente de novo.';
+  var m=(e.j&&(e.j.msg||e.j.error_description||e.j.message))||'';
+  if(/invalid login/i.test(m))return 'E-mail ou senha incorretos.';
+  if(/already registered|already been registered/i.test(m))return 'Este e-mail já tem conta. Toque em Entrar.';
+  if(/password/i.test(m))return 'A senha precisa ter pelo menos 6 caracteres.';
+  if(/not confirmed/i.test(m))return 'Confirme seu e-mail antes de entrar.';
+  if(/valid email|invalid.*email/i.test(m))return 'Digite um e-mail válido.';
+  if(e.st===429)return 'Muitas tentativas. Espere alguns minutos.';
+  return 'Erro: '+(m||e.st);
+}
+function setSess(j){sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,em:(j.user&&j.user.email)||(sess&&sess.em)||''};saveAcc()}
+function getTok(){
+  if(!sess)return Promise.reject({st:401});
+  if(Date.now()<sess.exp-60000)return Promise.resolve(sess.at);
+  return sbf('/auth/v1/token?grant_type=refresh_token',{refresh_token:sess.rt}).then(function(j){setSess(j);return sess.at});
+}
+function applyAd(){try{if(window.Android&&Android.setAdFree)Android.setAdFree(!!(stat&&stat.ad_free))}catch(e){}}
+function refreshStatus(){
+  if(!sess)return Promise.resolve();
+  return getTok().then(function(t){return sbf('/rest/v1/rpc/my_status',{},t)}).then(function(j){if(j&&typeof j==='object'){stat=j;saveAcc();applyAd();if(view==='m')render()}}).catch(function(e){if(e&&(e.st===400||e.st===401||e.st===403)){sess=null;stat=null;saveAcc();applyAd();if(view==='m')render()}});
+}
+function doAuth(kind){
+  var em=($('ae')||{}).value||'',pw=($('ap')||{}).value||'';em=em.trim();
+  if(!em||!pw){accMsg=['er','Digite e-mail e senha.'];render();return}
+  accMsg=['','Aguarde…'];render();
+  var p=kind==='up'?sbf('/auth/v1/signup',{email:em,password:pw}):sbf('/auth/v1/token?grant_type=password',{email:em,password:pw});
+  p.then(function(j){
+    if(j&&j.access_token){setSess(j);accMsg=['ok',kind==='up'?'Conta criada! Você já está logado.':'Login feito!'];return refreshStatus()}
+    accMsg=['ok','Conta criada. Confirme o e-mail que enviamos e depois toque em Entrar.'];
+  }).catch(function(e){accMsg=['er',errTxt(e)]}).then(function(){render()});
+}
+function doRedeem(){
+  var c=(($('ac')||{}).value||'').trim();if(!c){accMsg=['er','Digite o código.'];render();return}
+  accMsg=['','Aguarde…'];render();
+  getTok().then(function(t){return sbf('/rest/v1/rpc/redeem_invite',{code:c},t)}).then(function(r){
+    var M={ok:['ok','Código aceito! Você ganhou 7 dias sem anúncios.'],ja_usou:['er','Você já usou um código de convite.'],invalido:['er','Código não encontrado.'],proprio:['er','Você não pode usar o seu próprio código.']};
+    accMsg=M[r]||['er','Não foi possível resgatar agora.'];return refreshStatus();
+  }).catch(function(e){accMsg=['er',errTxt(e)]}).then(function(){render()});
+}
+function doOut(){sess=null;stat=null;saveAcc();applyAd();accMsg=['',''];render()}
+function copyTxt(t){
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);return true}}catch(e){}
+  try{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();var ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}
+}
+function doShare(){
+  var c=stat&&stat.invite_code;if(!c)return;
+  var t='Baixe o StreamBox e use meu código de convite: '+c;
+  try{if(window.Android&&Android.share){Android.share(t);return}}catch(e){}
+  if(copyTxt(t)){accMsg=['ok','Texto copiado. É só colar numa conversa.'];render()}
+}
+function fdate(d){try{return new Date(d).toLocaleDateString('pt-BR')}catch(e){return ''}}
+function esc(x){return String(x).replace(/[<>&"]/g,'')}
+function acct(){
+  var msg='<div class="am '+accMsg[0]+'">'+esc(accMsg[1])+'</div>';
+  if(!sess){
+    return '<div><h3>Entrar ou criar conta</h3><p>Com uma conta você tem seu código de convite e ganha vantagens.</p><div class="ac" style="margin-top:10px"><input id="ae" type="email" placeholder="Seu e-mail" autocomplete="email"><input id="ap" type="password" placeholder="Senha (mínimo 6)" autocomplete="current-password"><div class="r"><button id="bin">Entrar</button><button id="bup" class="sec2">Criar conta</button></div></div>'+msg+'</div>';
+  }
+  var st=stat||{},ad='Anúncios ativos';
+  if(st.premium)ad='Premium ativo até '+fdate(st.premium_until);else if(st.ad_free)ad='Sem anúncios até '+fdate(st.bonus_until);
+  var emb=(st.friends||0)>=10?' <span class="tag">Embaixador</span>':'';
+  return '<div><h3>Minha conta'+emb+'</h3><p>'+esc(sess.em)+'</p><p style="margin-top:6px">'+ad+'</p></div>'+
+  '<div><h3>Convide amigos</h3><p>Cada amigo que usar seu código dá 7 dias sem anúncios para os dois. A cada 3 amigos, você ganha mais 30 dias. Com 10 amigos, vira Embaixador.</p><div class="code">'+esc(st.invite_code||'…')+'</div><p>Amigos convidados: '+(st.friends||0)+'</p><div class="ac" style="margin-top:10px"><div class="r"><button id="bsh">Compartilhar</button><button id="bcp" class="sec2">Copiar código</button></div></div></div>'+
+  '<div><h3>Tenho um código</h3><div class="ac" style="margin-top:8px"><input id="ac" type="text" placeholder="Código do amigo" autocapitalize="characters"><button id="bre" class="b2">Resgatar</button></div>'+msg+'<div class="ac" style="margin-top:12px"><button id="bout" class="b2 sec2">Sair da conta</button></div></div>';
+}
+function bindAcct(){
+  var b;
+  if(b=$('bin'))b.onclick=function(){doAuth('in')};
+  if(b=$('bup'))b.onclick=function(){doAuth('up')};
+  if(b=$('bsh'))b.onclick=doShare;
+  if(b=$('bcp'))b.onclick=function(){accMsg=copyTxt((stat&&stat.invite_code)||'')?['ok','Código copiado.']:['er','Não deu para copiar. Use Compartilhar.'];render()};
+  if(b=$('bre'))b.onclick=doRedeem;
+  if(b=$('bout'))b.onclick=doOut;
+}
 function save(){try{localStorage.setItem('sb2_items',JSON.stringify(items));localStorage.setItem('sb2_favs',JSON.stringify(favs));localStorage.setItem('sb2_bad',JSON.stringify(bad))}catch(e){}}
 function clean(n){return n.replace(/\[.*?\]|\(.*?\)/g,'').replace(/\s+/g,' ').trim()}
 function cat(g){var k=(g||'general').split(';')[0].trim().toLowerCase();return CAT[k]||(k.charAt(0).toUpperCase()+k.slice(1))}
@@ -147,9 +239,10 @@ function row(title,list){
   var r=document.createElement('div');r.className='rw';list.slice(0,20).forEach(function(x){r.appendChild(card(x))});s.appendChild(r);return s;
 }
 function more(){
-  $('main').innerHTML='<div class="mo"><div><h3>Convide amigos <span class="tag">Em breve</span></h3><p>Compartilhe o app e ganhe vantagens. Os benefícios ainda estão sendo definidos.</p></div>'+
+  $('main').innerHTML='<div class="mo">'+acct()+
   '<div><h3>Assinatura <span class="tag">Em breve</span></h3><p>Sem anúncios e com conteúdos extras para assinantes.</p></div>'+
   '<div><h3>Termos de uso</h3><p>O StreamBox organiza e reproduz listas de canais públicas e gratuitas disponíveis na internet. O app não hospeda nem produz esses conteúdos, que pertencem aos seus respectivos donos. Alguns canais podem sair do ar a qualquer momento. Ao usar o app, você concorda em assistir apenas conteúdos que tem direito de acessar.</p></div></div>';
+  bindAcct();if(sess)refreshStatus();
 }
 function render(){
   $('tabs').innerHTML='';
@@ -184,7 +277,7 @@ function openWatch(x){opens++;
     hls=new Hls();hls.loadSource(x.u);hls.attachMedia(v);hls.on(Hls.Events.ERROR,function(_,d){if(d.fatal)fail(x)});
   }else{v.src=x.u}
   v.play().catch(function(){});
-  if(opens%3===0&&window.Android&&Android.showAd){v.pause();Android.showAd()}
+  if(opens%2===0&&!(stat&&stat.ad_free)&&window.Android&&Android.showAd){v.pause();Android.showAd()}
   if(location.hash!=='#watch')location.hash='watch';
   $('watch').scrollTop=0;
 }
@@ -198,7 +291,9 @@ $('fs').onclick=function(){setFs(true)};$('fsx').onclick=function(){setFs(false)
 $('wf').onclick=function(){if(cur){toggleFav(cur);$('wf').textContent=favs.indexOf(cur.u)>-1?'★ Favorito':'☆ Favoritar'}};
 $('q').oninput=function(){if(view!=='s')view='s';render()};
 window.adClosed=function(){var v=$('v');if($('watch').style.display==='block')v.play().catch(function(){})};
-render();loadAll();
+render();loadAll();applyAd();refreshStatus();
+(function(){if(!(window.Android&&Android.adStatus))return;var n=0,t=setInterval(function(){try{var m=Android.adStatus();if(m)$('adm').textContent=m}catch(e){}if(++n>40)clearInterval(t)},1500)})();
+
 setTimeout(function(){$('splash').classList.add('out')},2200);setTimeout(function(){var e=$('splash');if(e)e.remove()},2800);
 </script>
 </body>
