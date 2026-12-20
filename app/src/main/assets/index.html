@@ -3,154 +3,113 @@
 <head>
 <meta charset="utf-8">
 <title>StreamBox</title>
-<meta name="claude:search" content="Catálogo de streaming em tom escuro e azul: busca no topo, abas de categorias, banner de destaque, fileira com Netflix, Disney+, Globoplay e outros que abre os apps oficiais, busca de onde assistir, canais e vídeos gratuitos por listas M3U, favoritos e menu inferior.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);--bg:#eef4ff;--card:#fff;--tx:#0b1b3a;--mu:#5b6b8c;--ac:#1f6bff;--ac2:#00b4ff;--bd:#d6e2fa;--nav:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070f22;--card:#101d3b;--tx:#f0f5ff;--mu:#8b9cc2;--ac:#4d8dff;--ac2:#27c4ff;--bd:#1b2d57;--nav:#0b1630}}
-:root[data-theme="dark"]{--bg:#070f22;--card:#101d3b;--tx:#f0f5ff;--mu:#8b9cc2;--ac:#4d8dff;--ac2:#27c4ff;--bd:#1b2d57;--nav:#0b1630}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--bg:#090e22;--card:#121a3a;--tx:#f0f4ff;--mu:#8b9cc8;--ac:#4d8dff;--pu:#8b5cf6;--pk:#ff4d8d;--bd:#1f2b57}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:760px;margin-inline:auto;padding:12px 0 96px}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin-inline:auto;padding:12px 0 92px}
 .sr{display:flex;align-items:center;gap:8px;margin:0 14px 10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:0 12px}
 .sr input{border:0;background:none;color:var(--tx);font-size:15px;padding:13px 4px;width:100%;outline:0}
 .tabs{display:flex;gap:18px;overflow-x:auto;padding:4px 16px 12px}
 .tabs button{flex:none;border:0;background:none;color:var(--mu);font-size:16px;font-weight:600;padding:4px 0;border-bottom:3px solid transparent}
-.tabs button.on{color:var(--tx);border-color:var(--ac);font-size:17px;font-weight:800}
+.tabs button.on{color:#fff;border-color:var(--pk);font-weight:800}
 #sb{font-size:12px;color:var(--mu);padding:0 16px 8px;min-height:6px}
-#pl{display:none;margin:0 14px 14px;background:var(--card);border-radius:16px;padding:8px;border:1px solid var(--bd)}
-video{width:100%;background:#000;border-radius:12px;max-height:48vh}
-#now{font-size:14px;font-weight:700;margin:8px 4px 2px}
-#err{color:#e5484d;font-size:13px;margin:2px 4px}
-.hero{margin:0 0 18px;min-height:210px;padding:20px 16px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;background:linear-gradient(160deg,#0a3fb8,#00a2e8);position:relative;overflow:hidden}
+.hero{margin:0 0 18px;min-height:210px;padding:20px 16px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;background:linear-gradient(135deg,#1d4ed8,#7c3aed 60%,#ec4899);position:relative;overflow:hidden}
 .hero img{position:absolute;right:16px;top:16px;width:96px;height:96px;object-fit:contain;background:rgba(255,255,255,.16);border-radius:20px;padding:8px}
-.hero small{opacity:.85;font-size:12px}
+.hero small{opacity:.9;font-size:12px}
 .hero h2{margin:4px 0 12px;font-size:24px;max-width:72%}
-.btn{border:0;border-radius:999px;padding:10px 20px;font-size:14px;font-weight:700;background:#fff;color:#0a3fb8;align-self:flex-start}
+.btn{border:0;border-radius:999px;padding:11px 22px;font-size:14px;font-weight:700;background:#fff;color:#5b21b6;align-self:flex-start}
 .sec{margin-bottom:20px}
-.sec h3{font-size:18px;margin:0 16px 10px}
+.sec h3{font-size:18px;margin:0 16px 10px;padding-left:10px;border-left:4px solid var(--pk)}
 .rw{display:flex;gap:10px;overflow-x:auto;padding:0 16px}
 .card{flex:none;width:118px;position:relative}
-.po{aspect-ratio:2/3;border-radius:12px;background:linear-gradient(160deg,var(--card),var(--bd));border:1px solid var(--bd);display:grid;place-items:center;overflow:hidden;cursor:pointer}
+.po{aspect-ratio:2/3;border-radius:12px;background:linear-gradient(160deg,#16224d,#2a1b5e);border:1px solid var(--bd);display:grid;place-items:center;overflow:hidden;cursor:pointer}
 .po img{width:78%;height:78%;object-fit:contain}
-.po span{font-size:30px;color:var(--ac)}
+.po span{font-size:30px;color:var(--pk)}
 .card p{font-size:13px;margin:6px 2px 0;line-height:1.25;color:var(--mu);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .fv{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(5,10,25,.6);color:#fff;font-size:15px}
 .fv.on{color:#ffb800}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;padding:0 16px}
 .grid .card{width:auto}
-.sv{flex:none;width:150px;height:84px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;text-decoration:none;text-align:center}
-.jw{display:block;margin:0 16px 16px;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--bd);color:var(--ac);font-weight:700;text-decoration:none;text-align:center}
-.nav{position:fixed;left:0;right:0;bottom:0;max-width:760px;margin-inline:auto;display:flex;background:var(--nav);border-top:1px solid var(--bd);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+.nav{position:fixed;left:0;right:0;bottom:0;max-width:760px;margin-inline:auto;display:flex;background:#0b1230;border-top:1px solid var(--bd);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
 .nav button{flex:1;border:0;background:none;color:var(--mu);font-size:11px;display:grid;gap:2px;justify-items:center}
 .nav button b{font-size:20px;font-weight:400}
-.nav button.on{color:var(--ac)}
-input,select,textarea{width:100%;padding:11px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font-size:15px;outline:0}
-button.b{padding:11px 16px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
-button.g{background:var(--card);color:var(--ac);border:1px solid var(--bd)}
-#imp{display:none;margin:0 14px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px}
-#imp h3{margin:0 0 4px}
-textarea{height:90px;margin:10px 0;font-size:12px}
-.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.nav button.on{color:var(--pk)}
 .empty{text-align:center;color:var(--mu);padding:34px 16px;font-size:14px}
+#watch{display:none;position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:5;padding-bottom:30px}
+#watch video{width:100%;background:#000;max-height:60vh;display:block}
+.wi{padding:14px 16px}
+.wi h2{margin:0 0 4px;font-size:19px}
+.wi div{color:var(--mu);font-size:13px}
+.wb{display:flex;gap:8px;margin:12px 0}
+.wb button,.bk{border:0;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.bk{margin:10px 14px 0}
+#err{color:#ff6b81;font-size:13px;padding:0 16px}
+.mo{padding:0 16px}
+.mo>div{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+.mo h3{margin:0 0 6px;font-size:16px}
+.mo p{margin:0;color:var(--mu);font-size:13px;line-height:1.45}
+.tag{display:inline-block;font-size:11px;background:linear-gradient(135deg,var(--pu),var(--pk));color:#fff;border-radius:999px;padding:2px 8px;margin-left:6px}
 </style>
 </head>
 <body>
-<div class="sr"><span>🔍</span><input id="q" type="search" placeholder="Buscar filme, série ou canal…"></div>
-<div class="tabs" id="tabs"></div>
-<div id="sb"></div>
-<div id="pl"><video id="v" controls playsinline></video><div id="now"></div><div id="err"></div></div>
-<div id="main"></div>
-
-<div id="imp">
-  <h3>Listas de canais</h3>
-  <div style="font-size:13px;color:var(--mu)">Adicione listas M3U públicas e legais. Os canais ficam nas abas.</div>
-  <select id="ty" style="margin-top:10px">
-    <option value="c">Adicionar em Canais</option><option value="s">Adicionar em Séries</option>
-    <option value="a">Adicionar em Animes</option><option value="m">Adicionar em Filmes</option>
-  </select>
-  <div class="row"><input id="lk" type="url" placeholder="Link da lista (https://…)"><button class="b" id="gl">Importar</button></div>
-  <textarea id="tx" placeholder="Ou cole aqui o conteúdo da lista M3U…"></textarea>
-  <input type="file" id="fl" accept=".m3u,.m3u8,.txt">
-  <div class="row"><button class="b" id="go">Importar texto</button><button class="b g" id="up">Atualizar listas</button></div>
-  <div class="row"><button class="b g" id="bt">⚡ Testar canais</button><button class="b g" id="bh"></button><button class="b g" id="clr">Limpar tudo</button></div>
-  <div id="msg" style="font-size:13px;color:var(--mu);margin-top:10px"></div>
+<div id="home">
+  <div class="sr"><span>🔍</span><input id="q" type="search" placeholder="Buscar no catálogo…"></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="sb"></div>
+  <div id="main"></div>
 </div>
 
+<div id="watch">
+  <button class="bk" id="bk">← Voltar</button>
+  <div style="height:10px"></div>
+  <video id="v" controls playsinline></video>
+  <div class="wi"><h2 id="wt"></h2><div id="wg"></div>
+    <div class="wb"><button id="fs">⛶ Tela cheia</button><button id="wf">☆ Favoritar</button></div>
+    <div id="err"></div></div>
+  <div class="sec"><h3>Parecidos</h3><div class="grid" id="rec"></div></div>
+</div>
 <div class="nav" id="nav"></div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)};
-var items=[],favs=[],bad={},tab='i',hls=null,showBad=false,testing=false;
+var items=[],favs=[],bad={},tab='i',view='h',hls=null,cur=null;
 var TABS=[['i','Início'],['c','Canais'],['s','Séries'],['m','Filmes'],['a','Animes']];
-var SV=[['Netflix','https://www.netflix.com','#000;color:#e50914'],['Disney+','https://www.disneyplus.com','linear-gradient(135deg,#0a1f6b,#1c3fb8)'],['Globoplay','https://globoplay.globo.com','linear-gradient(135deg,#f5222d,#ff7a1a)'],['Prime Video','https://www.primevideo.com','#00a8e1'],['Max','https://www.max.com','linear-gradient(135deg,#2b1a80,#6a3df0)'],['Paramount+','https://www.paramountplus.com','#0064ff'],['Apple TV+','https://tv.apple.com','#1c1c1e']];
-var PRE=[['Brasil','https://iptv-org.github.io/iptv/countries/br.m3u','c'],['Séries','https://iptv-org.github.io/iptv/categories/series.m3u','s'],['Animação','https://iptv-org.github.io/iptv/categories/animation.m3u','a'],['Filmes','https://iptv-org.github.io/iptv/categories/movies.m3u','m'],['Infantil','https://iptv-org.github.io/iptv/categories/kids.m3u','c']];
-try{items=JSON.parse(localStorage.getItem('sb_items')||'[]');favs=JSON.parse(localStorage.getItem('sb_favs')||'[]');bad=JSON.parse(localStorage.getItem('sb_bad')||'{}')}catch(e){}
-function save(){try{localStorage.setItem('sb_items',JSON.stringify(items));localStorage.setItem('sb_favs',JSON.stringify(favs));localStorage.setItem('sb_bad',JSON.stringify(bad))}catch(e){}}
+var PRE=[['https://iptv-org.github.io/iptv/countries/br.m3u','c'],['https://iptv-org.github.io/iptv/categories/series.m3u','s'],['https://iptv-org.github.io/iptv/categories/animation.m3u','a'],['https://iptv-org.github.io/iptv/categories/movies.m3u','m'],['https://iptv-org.github.io/iptv/categories/kids.m3u','c']];
+var CAT={entertainment:'Entretenimento',news:'Notícias',kids:'Infantil',movies:'Filmes',series:'Séries',animation:'Animação',music:'Música',sports:'Esportes',documentary:'Documentários',comedy:'Comédia',general:'Geral',family:'Família',education:'Educação',religious:'Religião',culture:'Cultura',lifestyle:'Estilo de vida',science:'Ciência',classic:'Clássicos',undefined:'Geral'};
+var ORD=['Infantil','Animação','Séries','Filmes','Entretenimento','Documentários','Comédia','Família','Esportes','Música','Notícias'];
+try{items=JSON.parse(localStorage.getItem('sb2_items')||'[]');favs=JSON.parse(localStorage.getItem('sb2_favs')||'[]');bad=JSON.parse(localStorage.getItem('sb2_bad')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('sb2_items',JSON.stringify(items));localStorage.setItem('sb2_favs',JSON.stringify(favs));localStorage.setItem('sb2_bad',JSON.stringify(bad))}catch(e){}}
+function clean(n){return n.replace(/\[.*?\]|\(.*?\)/g,'').replace(/\s+/g,' ').trim()}
+function cat(g){var k=(g||'general').split(';')[0].trim().toLowerCase();return CAT[k]||(k.charAt(0).toUpperCase()+k.slice(1))}
 function parse(txt,type){
-  var out=[],L=txt.split(/\r?\n/),cur=null;
+  var out=[],L=txt.split(/\r?\n/),c=null;
   for(var i=0;i<L.length;i++){
     var l=L[i].trim();
     if(l.indexOf('#EXTINF')===0){
       var g=/group-title="([^"]*)"/.exec(l),lg=/tvg-logo="([^"]*)"/.exec(l),n=l.split(',').slice(1).join(',').trim();
-      cur={n:n||'Sem nome',g:g&&g[1]?g[1]:'Geral',l:lg?lg[1]:'',t:type};
-    }else if(l&&l[0]!=='#'&&/^https?:/i.test(l)){
-      if(!cur)cur={n:l,g:'Geral',l:'',t:type};
-      cur.u=l;out.push(cur);cur=null;
-    }
+      c={n:clean(n)||'Sem nome',g:cat(g&&g[1]),l:lg?lg[1]:'',t:type};
+    }else if(l&&l[0]!=='#'&&/^https?:/i.test(l)){if(c){c.u=l;out.push(c);c=null}}
   }
   return out;
 }
 function addItems(txt,type){
-  var seen={};items.forEach(function(x){seen[x.u]=1});
-  var add=parse(txt,type).filter(function(x){if(seen[x.u])return false;seen[x.u]=1;return true});
+  var seen={};items.forEach(function(x){seen[x.u]=1;seen[x.t+x.n.toLowerCase()]=1});
+  var add=parse(txt,type).filter(function(x){var k=x.t+x.n.toLowerCase();if(seen[x.u]||seen[k])return false;seen[x.u]=1;seen[k]=1;return true});
   items=items.concat(add);return add.length;
 }
-function grab(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.text()})}
 function loadAll(){
-  $('sb').textContent='Carregando listas…';var n=0,ok=0;
-  PRE.reduce(function(p,l){return p.then(function(){return grab(l[1]).then(function(t){n+=addItems(t,l[2]);ok++;render()}).catch(function(){})})},Promise.resolve()).then(function(){
-    save();render();
-    $('sb').textContent=ok?n+' novos itens carregados.':'As listas não carregaram aqui (a prévia bloqueia sites externos). Vá em “Listas” e envie o arquivo M3U.';
+  $('sb').textContent='Atualizando catálogo…';var ok=0;
+  PRE.reduce(function(p,l){return p.then(function(){return fetch(l[0]).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){addItems(t,l[1]);ok++;render()}).catch(function(){})})},Promise.resolve()).then(function(){
+    save();render();$('sb').textContent=ok?'':'Sem conexão com a internet. Mostrando o que já foi carregado.';
   });
 }
-$('up').onclick=loadAll;
-$('gl').onclick=function(){var u=$('lk').value.trim();if(!/^https?:\/\//i.test(u)){$('msg').textContent='Cole um link que comece com https://';return}
-  $('msg').textContent='Baixando…';grab(u).then(function(t){var n=addItems(t,$('ty').value);save();render();$('msg').textContent=n+' itens adicionados.'}).catch(function(){$('msg').textContent='Não consegui baixar o link aqui. Cole o texto abaixo ou envie o arquivo.'})};
-$('go').onclick=function(){var t=$('tx').value.trim();if(!t){$('msg').textContent='Cole uma lista primeiro.';return}var n=addItems(t,$('ty').value);save();render();$('msg').textContent=n+' itens adicionados.';$('tx').value=''};
-$('fl').onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var n=addItems(String(r.result),$('ty').value);save();render();$('msg').textContent=n+' itens adicionados.'};r.readAsText(f)};
-$('clr').onclick=function(){if($('clr').dataset.s!=='1'){$('clr').dataset.s='1';$('clr').textContent='Confirmar?';return}
-  items=[];favs=[];bad={};save();$('clr').dataset.s='';$('clr').textContent='Limpar tudo';$('msg').textContent='Tudo removido.';render()};
-$('bh').onclick=function(){showBad=!showBad;render()};
-function probe(x,cb){
-  var v=document.createElement('video'),h=null,fin=false;v.muted=true;
-  function end(ok){if(fin)return;fin=true;clearTimeout(t);try{if(h)h.destroy();v.removeAttribute('src');v.load()}catch(e){}cb(ok)}
-  var t=setTimeout(function(){end(false)},9000);
-  if(/\.m3u8/i.test(x.u)&&window.Hls&&Hls.isSupported()){
-    h=new Hls();h.on(Hls.Events.MANIFEST_PARSED,function(){end(true)});
-    h.on(Hls.Events.ERROR,function(_,d){if(d.fatal)end(false)});h.loadSource(x.u);h.attachMedia(v);
-  }else{v.onloadedmetadata=function(){end(true)};v.onerror=function(){end(false)};v.src=x.u}
-}
-$('bt').onclick=function(){
-  if(testing)return;
-  var list=items.filter(function(x){return !bad[x.u]&&(tab==='i'||tab==='l'||tab==='f'||x.t===tab)}).slice(0,60);
-  if(!list.length){$('msg').textContent='Nada para testar.';return}
-  testing=true;var i=0,done=0,hid=0;
-  function next(){
-    if(i>=list.length)return;var x=list[i++];
-    probe(x,function(ok){
-      done++;if(!ok){bad[x.u]=1;hid++}
-      $('msg').textContent='Testando '+done+'/'+list.length+'…';
-      if(done===list.length){testing=false;save();$('msg').textContent='Pronto: '+hid+' fora do ar foram escondidos.';render()}else next();
-    });
-  }
-  for(var k=0;k<3;k++)next();
-};
 function getList(){
   var q=$('q').value.toLowerCase().trim();
   return items.filter(function(x){
-    if(tab==='f'?favs.indexOf(x.u)<0:(tab!=='i'&&tab!=='l'&&x.t!==tab))return false;
-    if(!showBad&&bad[x.u])return false;
+    if(bad[x.u])return false;
+    if(tab==='f'?favs.indexOf(x.u)<0:(tab!=='i'&&tab!=='s2'&&x.t!==tab&&!q))return false;
     return !q||x.n.toLowerCase().indexOf(q)>-1||x.g.toLowerCase().indexOf(q)>-1;
   });
 }
@@ -158,64 +117,66 @@ function card(x){
   var c=document.createElement('div');c.className='card';
   var po=document.createElement('div');po.className='po';
   if(x.l){var im=document.createElement('img');im.src=x.l;im.loading='lazy';im.alt='';im.onerror=function(){po.innerHTML='<span>▶</span>'};po.appendChild(im)}else{po.innerHTML='<span>▶</span>'}
-  po.onclick=function(){play(x)};
+  po.onclick=function(){openWatch(x)};
   var p=document.createElement('p');p.textContent=x.n;
-  var f=document.createElement('button');var on=favs.indexOf(x.u)>-1;f.className='fv'+(on?' on':'');f.textContent=on?'★':'☆';f.setAttribute('aria-label','Favoritar');
-  f.onclick=function(){var i=favs.indexOf(x.u);if(i>-1)favs.splice(i,1);else favs.push(x.u);save();render()};
+  var f=document.createElement('button');var on=favs.indexOf(x.u)>-1;f.className='fv'+(on?' on':'');f.textContent=on?'★':'☆';
+  f.onclick=function(){toggleFav(x);render()};
   c.appendChild(po);c.appendChild(f);c.appendChild(p);return c;
 }
+function toggleFav(x){var i=favs.indexOf(x.u);if(i>-1)favs.splice(i,1);else favs.push(x.u);save()}
 function row(title,list){
   var s=document.createElement('div');s.className='sec';var h=document.createElement('h3');h.textContent=title;s.appendChild(h);
   var r=document.createElement('div');r.className='rw';list.slice(0,20).forEach(function(x){r.appendChild(card(x))});s.appendChild(r);return s;
 }
-function streamRow(){
-  var s=document.createElement('div');s.className='sec';s.innerHTML='<h3>Streaming</h3><div class="rw"></div>';
-  SV.forEach(function(v){var a=document.createElement('a');a.className='sv';a.href=v[1];a.target='_blank';a.rel='noopener';a.textContent=v[0];a.style.background=v[2];s.lastChild.appendChild(a)});
-  return s;
+function more(){
+  $('main').innerHTML='<div class="mo"><div><h3>Convide amigos <span class="tag">Em breve</span></h3><p>Compartilhe o app e ganhe vantagens. Os benefícios ainda estão sendo definidos.</p></div>'+
+  '<div><h3>Assinatura <span class="tag">Em breve</span></h3><p>Sem anúncios e com conteúdos extras para assinantes.</p></div>'+
+  '<div><h3>Termos de uso</h3><p>O StreamBox organiza e reproduz listas de canais públicas e gratuitas disponíveis na internet. O app não hospeda nem produz esses conteúdos, que pertencem aos seus respectivos donos. Alguns canais podem sair do ar a qualquer momento. Ao usar o app, você concorda em assistir apenas conteúdos que tem direito de acessar.</p></div></div>';
 }
 function render(){
   $('tabs').innerHTML='';
-  TABS.forEach(function(t){var b=document.createElement('button');b.textContent=t[1];if(t[0]===tab)b.className='on';b.onclick=function(){tab=t[0];render()};$('tabs').appendChild(b)});
+  if(view==='h'||view==='s'){TABS.forEach(function(t){var b=document.createElement('button');b.textContent=t[1];if(t[0]===tab)b.className='on';b.onclick=function(){tab=t[0];view='h';render()};$('tabs').appendChild(b)})}
   $('nav').innerHTML='';
-  [['i','🏠','Início'],['s','🔎','Buscar'],['f','⭐','Favoritos'],['l','📋','Listas']].forEach(function(n){
-    var b=document.createElement('button');b.innerHTML='<b>'+n[1]+'</b>'+n[2];if(tab===n[0]||(n[0]==='i'&&['c','s','m','a'].indexOf(tab)>-1&&n[2]==='Início'))b.className='on';
-    b.onclick=function(){if(n[2]==='Buscar'){tab='i';render();$('q').focus()}else{tab=n[0];render()}};$('nav').appendChild(b)});
-  $('bh').textContent=showBad?'Esconder quebrados':'Ocultos ('+Object.keys(bad).length+')';
-  var m=$('main');m.innerHTML='';$('imp').style.display=tab==='l'?'block':'none';
-  if(tab==='l')return;
+  [['h','🏠','Início'],['s','🔎','Buscar'],['f','⭐','Favoritos'],['m','☰','Mais']].forEach(function(n){
+    var b=document.createElement('button');b.innerHTML='<b>'+n[1]+'</b>'+n[2];if(view===n[0])b.className='on';
+    b.onclick=function(){view=n[0];if(n[0]==='h'&&tab==='f')tab='i';if(n[0]==='f')tab='f';if(n[0]==='s'){$('q').value='';tab='i'}render();if(n[0]==='s')$('q').focus()};$('nav').appendChild(b)});
+  var m=$('main');m.innerHTML='';
+  if(view==='m'){more();return}
   var list=getList(),q=$('q').value.trim();
-  if(q){
-    var a=document.createElement('a');a.className='jw';a.target='_blank';a.rel='noopener';
-    a.href='https://www.justwatch.com/br/busca?q='+encodeURIComponent(q);a.textContent='🔎 Ver onde assistir “'+q+'” (JustWatch)';m.appendChild(a);
-    if(list.length){var g=document.createElement('div');g.className='grid';list.slice(0,60).forEach(function(x){g.appendChild(card(x))});m.appendChild(g)}
-    return;
-  }
-  if(tab==='i'){m.appendChild(streamRow())}
-  if(!list.length){m.insertAdjacentHTML('beforeend','<div class="empty">'+(tab==='f'?'Nenhum favorito ainda. Toque na ☆ de um título.':'Ainda sem canais gratuitos. Abra “Listas” e adicione uma lista M3U.')+'</div>');return}
+  if(q){if(!list.length){m.innerHTML='<div class="empty">Nada encontrado no catálogo para “'+q.replace(/[<>&]/g,'')+'”.</div>';return}
+    var g=document.createElement('div');g.className='grid';list.slice(0,60).forEach(function(x){g.appendChild(card(x))});m.appendChild(g);return}
+  if(!list.length){m.innerHTML='<div class="empty">'+(tab==='f'?'Nenhum favorito ainda. Toque na ☆ de um título.':'Carregando o catálogo… se demorar, confira sua internet.')+'</div>';return}
   var ft=list.filter(function(x){return x.l})[0]||list[0];
   var h=document.createElement('div');h.className='hero';
   if(ft.l){var im=document.createElement('img');im.src=ft.l;im.alt='';im.onerror=function(){im.remove()};h.appendChild(im)}
-  h.insertAdjacentHTML('beforeend','<small>Grátis em destaque</small><h2></h2><button class="btn">▶ Assistir</button>');
-  h.querySelector('h2').textContent=ft.n;h.querySelector('.btn').onclick=function(){play(ft)};m.insertBefore(h,m.firstChild);
-  if(tab==='i'&&favs.length){var fl=list.filter(function(x){return favs.indexOf(x.u)>-1});if(fl.length)m.appendChild(row('⭐ Meus favoritos',fl))}
+  h.insertAdjacentHTML('beforeend','<small>Em destaque</small><h2></h2><button class="btn">▶ Assistir</button>');
+  h.querySelector('h2').textContent=ft.n;h.querySelector('.btn').onclick=function(){openWatch(ft)};m.appendChild(h);
   var by={};list.forEach(function(x){(by[x.g]=by[x.g]||[]).push(x)});
-  Object.keys(by).sort(function(a,b){return by[b].length-by[a].length}).slice(0,14).forEach(function(k){m.appendChild(row(k,by[k]))});
+  var ks=Object.keys(by).sort(function(a,b){var ia=ORD.indexOf(a),ib=ORD.indexOf(b);ia=ia<0?99:ia;ib=ib<0?99:ib;return ia-ib||by[b].length-by[a].length});
+  ks.slice(0,14).forEach(function(k){if(by[k].length>1||ks.length<4)m.appendChild(row(k,by[k]))});
 }
-function fail(x){$('err').textContent='Este canal não carregou e foi escondido da lista.';bad[x.u]=1;save();render()}
-function play(x){
-  var v=$('v');$('pl').style.display='block';$('err').textContent='';$('now').textContent='▶ '+x.n;
-  if(hls){hls.destroy();hls=null}
+function openWatch(x){
+  cur=x;$('watch').style.display='block';$('err').textContent='';$('wt').textContent=x.n;$('wg').textContent=x.g;
+  $('wf').textContent=favs.indexOf(x.u)>-1?'★ Favorito':'☆ Favoritar';
+  var rec=items.filter(function(y){return y.u!==x.u&&!bad[y.u]&&y.t===x.t}).sort(function(a,b){return (b.g===x.g)-(a.g===x.g)}).slice(0,12);
+  $('rec').innerHTML='';rec.forEach(function(y){var c=card(y);c.querySelector('.po').onclick=function(){openWatch(y)};c.querySelector('.fv').onclick=function(){toggleFav(y)};$('rec').appendChild(c)});
+  var v=$('v');if(hls){hls.destroy();hls=null}
   v.removeAttribute('src');v.onerror=function(){fail(x)};
   if(/\.m3u8/i.test(x.u)&&window.Hls&&Hls.isSupported()){
-    hls=new Hls();hls.loadSource(x.u);hls.attachMedia(v);
-    hls.on(Hls.Events.ERROR,function(_,d){if(d.fatal)fail(x)});
+    hls=new Hls();hls.loadSource(x.u);hls.attachMedia(v);hls.on(Hls.Events.ERROR,function(_,d){if(d.fatal)fail(x)});
   }else{v.src=x.u}
   v.play().catch(function(){});
-  window.scrollTo({top:0,behavior:'smooth'});
+  if(location.hash!=='#watch')location.hash='watch';
+  $('watch').scrollTop=0;
 }
-$('q').oninput=render;
-render();
-if(!items.length)loadAll();
+function closeWatch(){var v=$('v');v.pause();v.removeAttribute('src');if(hls){hls.destroy();hls=null}$('watch').style.display='none';render()}
+function fail(x){bad[x.u]=1;save();$('err').textContent='Este canal está fora do ar. Escolha um dos parecidos abaixo.'}
+window.addEventListener('hashchange',function(){if(location.hash!=='#watch'&&$('watch').style.display==='block')closeWatch()});
+$('bk').onclick=function(){if(location.hash==='#watch')history.back();else closeWatch()};
+$('fs').onclick=function(){var v=$('v');(v.requestFullscreen||v.webkitRequestFullscreen||function(){}).call(v)};
+$('wf').onclick=function(){if(cur){toggleFav(cur);$('wf').textContent=favs.indexOf(cur.u)>-1?'★ Favorito':'☆ Favoritar'}};
+$('q').oninput=function(){if(view!=='s')view='s';render()};
+render();loadAll();
 </script>
 </body>
 </html>
