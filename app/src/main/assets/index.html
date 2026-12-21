@@ -76,11 +76,18 @@ body.fs .bk2{display:none}
 .ac button.sec2{background:var(--card);border:1px solid var(--bd);color:var(--tx)}
 .am{font-size:13px;margin-top:6px;min-height:16px}.am.ok{color:#4ade80}.am.er{color:#ff6b81}
 .code{font-size:26px;font-weight:800;letter-spacing:4px;text-align:center;padding:10px;background:var(--bg);border:1px dashed var(--bd);border-radius:12px;margin:8px 0}
+details{padding:0}
+.mo details{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+.mo summary{font-size:16px;font-weight:700;cursor:pointer}
+.mo details>p{margin-top:8px}
+.mo details .ac{margin-top:10px}
+.lk{background:none;border:0;color:var(--ac);font-size:13px;padding:8px 0;text-align:left}
+.wb{flex-wrap:wrap}
 #adm{font-size:11px;color:#ffb800;padding:0 16px 4px}
 </style>
 </head>
 <body>
-<div id="splash"><svg viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4ed8"/><stop offset=".5" stop-color="#7c3aed"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#lg)"/><path d="M38 30v40l32-20z" fill="#fff"/></svg><h1>StreamBox</h1><p>Sua TV, do seu jeito</p><div class="lb"><i></i></div><small>Versão 1.1</small></div>
+<div id="splash"><svg viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4ed8"/><stop offset=".5" stop-color="#7c3aed"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#lg)"/><path d="M38 30v40l32-20z" fill="#fff"/></svg><h1>StreamBox</h1><p>Sua TV, do seu jeito</p><div class="lb"><i></i></div><small>Versão 1.2</small></div>
 <div id="home">
   <div class="sr"><span>🔍</span><input id="q" type="search" placeholder="Buscar no catálogo…"></div>
   <div class="tabs" id="tabs"></div>
@@ -92,7 +99,7 @@ body.fs .bk2{display:none}
 <div id="watch">
   <div class="vw"><video id="v" controls playsinline></video><button class="bk2" id="bk">←</button><button class="fsx" id="fsx">✕ Sair da tela cheia</button></div>
   <div class="wi"><h2 id="wt"></h2><div id="wg"></div>
-    <div class="wb"><button id="fs">⛶ Tela cheia</button><button id="wf">☆ Favoritar</button></div>
+    <div class="wb"><button id="fs">⛶ Tela cheia</button><button id="wf">☆ Favoritar</button><button id="rp">🚫 Fora do ar</button></div>
     <div id="err"></div></div>
   <div class="sec"><h3>Parecidos</h3><div class="grid" id="rec"></div></div>
 </div>
@@ -103,28 +110,34 @@ body.fs .bk2{display:none}
 var $=function(i){return document.getElementById(i)};
 var opens=0,items=[],favs=[],bad={},tab='i',view='h',hls=null,cur=null;
 var TABS=[['i','Início'],['c','Canais'],['s','Séries'],['m','Filmes'],['a','Animes']];
-var PRE=[['https://iptv-org.github.io/iptv/countries/br.m3u','c'],['https://iptv-org.github.io/iptv/categories/series.m3u','s'],['https://iptv-org.github.io/iptv/categories/animation.m3u','a'],['https://iptv-org.github.io/iptv/categories/movies.m3u','m'],['https://iptv-org.github.io/iptv/categories/kids.m3u','c']];
-var CAT={entertainment:'Entretenimento',news:'Notícias',kids:'Infantil',movies:'Filmes',series:'Séries',animation:'Animação',music:'Música',sports:'Esportes',documentary:'Documentários',comedy:'Comédia',general:'Geral',family:'Família',education:'Educação',religious:'Religião',culture:'Cultura',lifestyle:'Estilo de vida',science:'Ciência',classic:'Clássicos',undefined:'Geral'};
-var ORD=['Infantil','Animação','Séries','Filmes','Entretenimento','Documentários','Comédia','Família','Esportes','Música','Notícias'];
+var BASE='https://iptv-org.github.io/iptv/';
+var PRE=[[BASE+'countries/br.m3u','c'],[BASE+'categories/series.m3u','s'],[BASE+'categories/animation.m3u','a'],[BASE+'categories/movies.m3u','m'],[BASE+'categories/kids.m3u','c'],
+[BASE+'countries/pt.m3u','c'],[BASE+'languages/por.m3u','c'],
+[BASE+'categories/news.m3u','c',1],[BASE+'categories/sports.m3u','c',1],[BASE+'categories/music.m3u','c',1],[BASE+'categories/documentary.m3u','c',1],[BASE+'categories/comedy.m3u','c',1],[BASE+'categories/family.m3u','c',1],[BASE+'categories/education.m3u','c',1],[BASE+'categories/culture.m3u','c',1],[BASE+'categories/lifestyle.m3u','c',1],[BASE+'categories/cooking.m3u','c',1],[BASE+'categories/travel.m3u','c',1],[BASE+'categories/entertainment.m3u','c',1]];
+var CAT={entertainment:'Entretenimento',news:'Notícias',kids:'Infantil',movies:'Filmes',series:'Séries',animation:'Animação',music:'Música',sports:'Esportes',documentary:'Documentários',comedy:'Comédia',general:'Geral',family:'Família',education:'Educação',religious:'Religião',culture:'Cultura',lifestyle:'Estilo de vida',science:'Ciência',classic:'Clássicos',undefined:'Geral',business:'Negócios',cooking:'Culinária',travel:'Viagem',outdoor:'Ar livre',weather:'Clima',relax:'Relax',public:'Públicos',auto:'Automotivo'};
+var ORD=['Infantil','Animação','Séries','Filmes','Entretenimento','Notícias','Esportes','Documentários','Música','Comédia','Família','Culinária','Viagem','Educação','Cultura','Estilo de vida'];
 try{items=JSON.parse(localStorage.getItem('sb2_items')||'[]');favs=JSON.parse(localStorage.getItem('sb2_favs')||'[]');bad=JSON.parse(localStorage.getItem('sb2_bad')||'{}')}catch(e){}
 
-var SB_URL='https://fozmzepmuyrdwkzilvsd.supabase.co',SB_KEY='sb_publishable_ShoGg15FsE80wtezwdklFg_T_0rJ2C6';
-var sess=null,stat=null,accMsg=['',''];
+var SB_URL='https://zxuwkqxgjzjemrzfstvv.supabase.co',SB_KEY='sb_publishable__tV1gR54b1AyKdQnjufL-A_CYBDaHiv';
+var sess=null,stat=null,accMsg=['',''],accMode='in',fgEm='';
 try{sess=JSON.parse(localStorage.getItem('sb2_sess')||'null');stat=JSON.parse(localStorage.getItem('sb2_stat')||'null')}catch(e){}
 function saveAcc(){try{localStorage.setItem('sb2_sess',JSON.stringify(sess));localStorage.setItem('sb2_stat',JSON.stringify(stat))}catch(e){}}
-function sbf(path,body,tok){
+function sbf(path,body,tok,meth){
   var h={'apikey':SB_KEY,'Content-Type':'application/json'};if(tok)h['Authorization']='Bearer '+tok;
-  return fetch(SB_URL+path,{method:'POST',headers:h,body:JSON.stringify(body||{})}).then(function(r){return r.text().then(function(t){var j=t;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw {st:r.status,j:j};return j})});
+  return fetch(SB_URL+path,{method:meth||'POST',headers:h,body:JSON.stringify(body||{})}).then(function(r){return r.text().then(function(t){var j=t;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw {st:r.status,j:j};return j})});
 }
 function errTxt(e){
   if(!e||e.st===undefined)return 'Sem internet. Tente de novo.';
   var m=(e.j&&(e.j.msg||e.j.error_description||e.j.message))||'';
   if(/invalid login/i.test(m))return 'E-mail ou senha incorretos.';
   if(/already registered|already been registered/i.test(m))return 'Este e-mail já tem conta. Toque em Entrar.';
+  if(/different from the old|same password/i.test(m))return 'Escolha uma senha diferente da anterior.';
   if(/password/i.test(m))return 'A senha precisa ter pelo menos 6 caracteres.';
   if(/not confirmed/i.test(m))return 'Confirme seu e-mail antes de entrar.';
   if(/valid email|invalid.*email/i.test(m))return 'Digite um e-mail válido.';
+  if(/expired|invalid|otp/i.test(m))return 'Código inválido ou vencido.';
   if(e.st===429)return 'Muitas tentativas. Espere alguns minutos.';
+  if(e.st===404)return 'Esta função ainda não foi criada no servidor.';
   return 'Erro: '+(m||e.st);
 }
 function setSess(j){sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,em:(j.user&&j.user.email)||(sess&&sess.em)||''};saveAcc()}
@@ -136,27 +149,49 @@ function getTok(){
 function applyAd(){try{if(window.Android&&Android.setAdFree)Android.setAdFree(!!(stat&&stat.ad_free))}catch(e){}}
 function refreshStatus(){
   if(!sess)return Promise.resolve();
-  return getTok().then(function(t){return sbf('/rest/v1/rpc/my_status',{},t)}).then(function(j){if(j&&typeof j==='object'){stat=j;saveAcc();applyAd();if(view==='m')render()}}).catch(function(e){if(e&&(e.st===400||e.st===401||e.st===403)){sess=null;stat=null;saveAcc();applyAd();if(view==='m')render()}});
+  return getTok().then(function(t){return sbf('/rest/v1/rpc/my_status',{},t)}).then(function(j){if(j&&typeof j==='object'){var ch=JSON.stringify(j)!==JSON.stringify(stat);stat=j;saveAcc();applyAd();if(ch&&view==='m')render()}}).catch(function(e){if(e&&(e.st===400||e.st===401||e.st===403)){sess=null;stat=null;saveAcc();applyAd();if(view==='m')render()}});
 }
+function V(id){return (($(id)||{}).value||'')}
+function go(p){p.catch(function(e){accMsg=['er',errTxt(e)]}).then(function(){render()})}
 function doAuth(kind){
-  var em=($('ae')||{}).value||'',pw=($('ap')||{}).value||'';em=em.trim();
+  var em=V('ae').trim(),pw=V('ap');
   if(!em||!pw){accMsg=['er','Digite e-mail e senha.'];render();return}
   accMsg=['','Aguarde…'];render();
-  var p=kind==='up'?sbf('/auth/v1/signup',{email:em,password:pw}):sbf('/auth/v1/token?grant_type=password',{email:em,password:pw});
-  p.then(function(j){
+  go((kind==='up'?sbf('/auth/v1/signup',{email:em,password:pw}):sbf('/auth/v1/token?grant_type=password',{email:em,password:pw})).then(function(j){
     if(j&&j.access_token){setSess(j);accMsg=['ok',kind==='up'?'Conta criada! Você já está logado.':'Login feito!'];return refreshStatus()}
     accMsg=['ok','Conta criada. Confirme o e-mail que enviamos e depois toque em Entrar.'];
-  }).catch(function(e){accMsg=['er',errTxt(e)]}).then(function(){render()});
+  }));
+}
+function doForgot1(){
+  var em=V('ae').trim();if(!em){accMsg=['er','Digite seu e-mail.'];render();return}
+  accMsg=['','Aguarde…'];render();
+  go(sbf('/auth/v1/recover',{email:em}).then(function(){fgEm=em;accMode='f2';accMsg=['ok','Enviamos um código para o seu e-mail. Digite abaixo.']}));
+}
+function doForgot2(){
+  var c=V('fc').trim(),pw=V('fp');
+  if(!c||pw.length<6){accMsg=['er','Digite o código e uma senha nova com 6 ou mais caracteres.'];render();return}
+  accMsg=['','Aguarde…'];render();
+  go(sbf('/auth/v1/verify',{type:'recovery',email:fgEm,token:c}).then(function(j){setSess(j);return sbf('/auth/v1/user',{password:pw},sess.at,'PUT')}).then(function(){accMode='in';accMsg=['ok','Senha trocada! Você já está logado.'];return refreshStatus()}));
+}
+function doPw(){
+  var pw=V('np');if(pw.length<6){accMsg=['er','A senha nova precisa ter 6 ou mais caracteres.'];render();return}
+  accMsg=['','Aguarde…'];render();
+  go(getTok().then(function(t){return sbf('/auth/v1/user',{password:pw},t,'PUT')}).then(function(){accMsg=['ok','Senha trocada!']}));
+}
+function doDel(){
+  if(V('dl').trim().toUpperCase()!=='APAGAR'){accMsg=['er','Digite APAGAR para confirmar.'];render();return}
+  accMsg=['','Aguarde…'];render();
+  go(getTok().then(function(t){return sbf('/rest/v1/rpc/delete_my_account',{},t)}).then(function(r){if(r!=='ok')throw {st:500,j:{}};hist=[];saveHist();sess=null;stat=null;saveAcc();applyAd();accMode='in';accMsg=['ok','Conta apagada.']}));
 }
 function doRedeem(){
-  var c=(($('ac')||{}).value||'').trim();if(!c){accMsg=['er','Digite o código.'];render();return}
+  var c=V('ac').trim();if(!c){accMsg=['er','Digite o código.'];render();return}
   accMsg=['','Aguarde…'];render();
-  getTok().then(function(t){return sbf('/rest/v1/rpc/redeem_invite',{code:c},t)}).then(function(r){
+  go(getTok().then(function(t){return sbf('/rest/v1/rpc/redeem_invite',{code:c},t)}).then(function(r){
     var M={ok:['ok','Código aceito! Você ganhou 7 dias sem anúncios.'],ja_usou:['er','Você já usou um código de convite.'],invalido:['er','Código não encontrado.'],proprio:['er','Você não pode usar o seu próprio código.']};
     accMsg=M[r]||['er','Não foi possível resgatar agora.'];return refreshStatus();
-  }).catch(function(e){accMsg=['er',errTxt(e)]}).then(function(){render()});
+  }));
 }
-function doOut(){sess=null;stat=null;saveAcc();applyAd();accMsg=['',''];render()}
+function doOut(){sess=null;stat=null;saveAcc();applyAd();accMode='in';accMsg=['',''];render()}
 function copyTxt(t){
   try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);return true}}catch(e){}
   try{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();var ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}
@@ -170,26 +205,43 @@ function doShare(){
 function fdate(d){try{return new Date(d).toLocaleDateString('pt-BR')}catch(e){return ''}}
 function esc(x){return String(x).replace(/[<>&"]/g,'')}
 function acct(){
-  var msg='<div class="am '+accMsg[0]+'">'+esc(accMsg[1])+'</div>';
   if(!sess){
-    return '<div><h3>Entrar ou criar conta</h3><p>Com uma conta você tem seu código de convite e ganha vantagens.</p><div class="ac" style="margin-top:10px"><input id="ae" type="email" placeholder="Seu e-mail" autocomplete="email"><input id="ap" type="password" placeholder="Senha (mínimo 6)" autocomplete="current-password"><div class="r"><button id="bin">Entrar</button><button id="bup" class="sec2">Criar conta</button></div></div>'+msg+'</div>';
+    if(accMode==='f1')return '<div><h3>Esqueci minha senha</h3><p>Digite seu e-mail e enviaremos um código para criar uma senha nova.</p><div class="ac" style="margin-top:10px"><input id="ae" type="email" placeholder="Seu e-mail"><div class="r"><button id="bf1">Enviar código</button><button id="bbk" class="sec2">Voltar</button></div></div></div>';
+    if(accMode==='f2')return '<div><h3>Senha nova</h3><p>Digite o código que chegou no e-mail e escolha a senha nova.</p><div class="ac" style="margin-top:10px"><input id="fc" type="text" inputmode="numeric" placeholder="Código do e-mail"><input id="fp" type="password" placeholder="Senha nova (mínimo 6)" autocomplete="new-password"><div class="r"><button id="bf2">Trocar senha</button><button id="bbk" class="sec2">Voltar</button></div></div></div>';
+    return '<div><h3>Entrar ou criar conta</h3><p>Com uma conta você tem seu código de convite e ganha vantagens.</p><div class="ac" style="margin-top:10px"><input id="ae" type="email" placeholder="Seu e-mail" autocomplete="email"><input id="ap" type="password" placeholder="Senha (mínimo 6)" autocomplete="current-password"><div class="r"><button id="bin">Entrar</button><button id="bup" class="sec2">Criar conta</button></div><button id="bfg" class="lk">Esqueci minha senha</button></div></div>';
   }
   var st=stat||{},ad='Anúncios ativos';
   if(st.premium)ad='Premium ativo até '+fdate(st.premium_until);else if(st.ad_free)ad='Sem anúncios até '+fdate(st.bonus_until);
   var emb=(st.friends||0)>=10?' <span class="tag">Embaixador</span>':'';
   return '<div><h3>Minha conta'+emb+'</h3><p>'+esc(sess.em)+'</p><p style="margin-top:6px">'+ad+'</p></div>'+
   '<div><h3>Convide amigos</h3><p>Cada amigo que usar seu código dá 7 dias sem anúncios para os dois. A cada 3 amigos, você ganha mais 30 dias. Com 10 amigos, vira Embaixador.</p><div class="code">'+esc(st.invite_code||'…')+'</div><p>Amigos convidados: '+(st.friends||0)+'</p><div class="ac" style="margin-top:10px"><div class="r"><button id="bsh">Compartilhar</button><button id="bcp" class="sec2">Copiar código</button></div></div></div>'+
-  '<div><h3>Tenho um código</h3><div class="ac" style="margin-top:8px"><input id="ac" type="text" placeholder="Código do amigo" autocapitalize="characters"><button id="bre" class="b2">Resgatar</button></div>'+msg+'<div class="ac" style="margin-top:12px"><button id="bout" class="b2 sec2">Sair da conta</button></div></div>';
+  '<div><h3>Tenho um código</h3><div class="ac" style="margin-top:8px"><input id="ac" type="text" placeholder="Código do amigo" autocapitalize="characters"><button id="bre" class="b2">Resgatar</button></div></div>';
+}
+function acct2(){
+  if(!sess)return '';
+  return '<details><summary>Trocar minha senha</summary><div class="ac"><input id="np" type="password" placeholder="Senha nova (mínimo 6)" autocomplete="new-password"><button id="bpw" class="b2">Salvar senha nova</button></div></details>'+
+  '<details><summary>Apagar minha conta</summary><p>Isso apaga sua conta e seus dados do servidor. Não dá para desfazer. Digite APAGAR para confirmar.</p><div class="ac"><input id="dl" type="text" placeholder="APAGAR" autocapitalize="characters"><button id="bdl" class="b2">Apagar minha conta</button></div></details>'+
+  '<div><div class="ac"><button id="bout" class="b2 sec2">Sair da conta</button></div></div>';
 }
 function bindAcct(){
   var b;
   if(b=$('bin'))b.onclick=function(){doAuth('in')};
   if(b=$('bup'))b.onclick=function(){doAuth('up')};
+  if(b=$('bfg'))b.onclick=function(){accMode='f1';accMsg=['',''];render()};
+  if(b=$('bbk'))b.onclick=function(){accMode='in';accMsg=['',''];render()};
+  if(b=$('bf1'))b.onclick=doForgot1;
+  if(b=$('bf2'))b.onclick=doForgot2;
   if(b=$('bsh'))b.onclick=doShare;
   if(b=$('bcp'))b.onclick=function(){accMsg=copyTxt((stat&&stat.invite_code)||'')?['ok','Código copiado.']:['er','Não deu para copiar. Use Compartilhar.'];render()};
   if(b=$('bre'))b.onclick=doRedeem;
+  if(b=$('bpw'))b.onclick=doPw;
+  if(b=$('bdl'))b.onclick=doDel;
   if(b=$('bout'))b.onclick=doOut;
+  if(b=$('bhc'))b.onclick=function(){hist=[];saveHist();accMsg=['ok','Histórico limpo.'];render()};
 }
+var hist=[];try{hist=JSON.parse(localStorage.getItem('sb2_hist')||'[]')}catch(e){}
+function saveHist(){try{localStorage.setItem('sb2_hist',JSON.stringify(hist))}catch(e){}}
+function addHist(x){hist=hist.filter(function(y){return y.u!==x.u});hist.unshift({n:x.n,g:x.g,l:x.l,t:x.t,u:x.u});hist=hist.slice(0,15);saveHist()}
 function save(){try{localStorage.setItem('sb2_items',JSON.stringify(items));localStorage.setItem('sb2_favs',JSON.stringify(favs));localStorage.setItem('sb2_bad',JSON.stringify(bad))}catch(e){}}
 function clean(n){return n.replace(/\[.*?\]|\(.*?\)/g,'').replace(/\s+/g,' ').trim()}
 function cat(g){var k=(g||'general').split(';')[0].trim().toLowerCase();return CAT[k]||(k.charAt(0).toUpperCase()+k.slice(1))}
@@ -198,21 +250,27 @@ function parse(txt,type){
   for(var i=0;i<L.length;i++){
     var l=L[i].trim();
     if(l.indexOf('#EXTINF')===0){
-      var g=/group-title="([^"]*)"/.exec(l),lg=/tvg-logo="([^"]*)"/.exec(l),n=l.split(',').slice(1).join(',').trim();
-      c={n:clean(n)||'Sem nome',g:cat(g&&g[1]),l:lg?lg[1]:'',t:type};
+      var g=/group-title="([^"]*)"/.exec(l),lg=/tvg-logo="([^"]*)"/.exec(l),id=/tvg-id="([^"]*)"/.exec(l),n=l.split(',').slice(1).join(',').trim();
+      var kk=id?/\.([a-z]{2})(?:@|$)/i.exec(id[1]):null;
+      c={n:clean(n)||'Sem nome',g:cat(g&&g[1]),l:lg?lg[1]:'',t:type,k:kk?kk[1].toLowerCase():''};
+      if(/xxx|adult|adulto/i.test((g&&g[1])||''))c=null;
     }else if(l&&l[0]!=='#'&&/^https?:/i.test(l)){if(c){c.u=l;out.push(c);c=null}}
   }
   return out;
 }
-function addItems(txt,type){
+function addItems(txt,type,flt){
+  var had=items.length>0,now=Date.now();
   var seen={};items.forEach(function(x){seen[x.u]=1;seen[x.t+x.n.toLowerCase()]=1});
-  var add=parse(txt,type).filter(function(x){var k=x.t+x.n.toLowerCase();if(seen[x.u]||seen[k])return false;seen[x.u]=1;seen[k]=1;return true});
+  var list=parse(txt,type);
+  if(flt)list=list.filter(function(x){return x.k==='br'||x.k==='pt'});
+  var add=list.filter(function(x){var k=x.t+x.n.toLowerCase();if(seen[x.u]||seen[k])return false;seen[x.u]=1;seen[k]=1;return true}).slice(0,400);
+  if(had)add.forEach(function(x){x.d=now});
   items=items.concat(add);return add.length;
 }
 function loadAll(){
   $('sb').textContent='Atualizando catálogo…';var ok=0;
-  PRE.reduce(function(p,l){return p.then(function(){return fetch(l[0]).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){addItems(t,l[1]);ok++;render()}).catch(function(){})})},Promise.resolve()).then(function(){
-    save();render();$('sb').textContent=ok?'':'Sem conexão com a internet. Mostrando o que já foi carregado.';
+  PRE.reduce(function(p,l){return p.then(function(){return fetch(l[0]).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){addItems(t,l[1],l[2]);ok++;if(view!=='m')render()}).catch(function(){})})},Promise.resolve()).then(function(){
+    save();if(view!=='m')render();$('sb').textContent=ok?'':'Sem conexão com a internet. Mostrando o que já foi carregado.';
   });
 }
 function getList(){
@@ -239,9 +297,14 @@ function row(title,list){
   var r=document.createElement('div');r.className='rw';list.slice(0,20).forEach(function(x){r.appendChild(card(x))});s.appendChild(r);return s;
 }
 function more(){
-  $('main').innerHTML='<div class="mo">'+acct()+
+  var hn=hist.filter(function(y){return !bad[y.u]}).length;
+  $('main').innerHTML='<div class="mo"><p class="am '+accMsg[0]+'">'+esc(accMsg[1])+'</p>'+acct()+
+  '<div><h3>Minha atividade</h3><p>Assistidos recentemente: '+hn+' '+(hn===1?'canal':'canais')+'. Eles aparecem em "Continuar assistindo" na tela Início.</p><div class="ac" style="margin-top:10px"><button id="bhc" class="b2 sec2">Limpar histórico</button></div></div>'+
   '<div><h3>Assinatura <span class="tag">Em breve</span></h3><p>Sem anúncios e com conteúdos extras para assinantes.</p></div>'+
-  '<div><h3>Termos de uso</h3><p>O StreamBox organiza e reproduz listas de canais públicas e gratuitas disponíveis na internet. O app não hospeda nem produz esses conteúdos, que pertencem aos seus respectivos donos. Alguns canais podem sair do ar a qualquer momento. Ao usar o app, você concorda em assistir apenas conteúdos que tem direito de acessar.</p></div></div>';
+  acct2()+
+  '<details><summary>Termos de uso</summary><p>O StreamBox organiza e reproduz listas de canais públicas e gratuitas disponíveis na internet. O app não hospeda nem produz esses conteúdos, que pertencem aos seus respectivos donos. Alguns canais podem sair do ar a qualquer momento. Ao usar o app, você concorda em assistir apenas conteúdos que tem direito de acessar.</p></details>'+
+  '<details><summary>Política de privacidade</summary><p>Para criar sua conta, o StreamBox guarda seu e-mail e uma senha protegida (criptografada), além do seu código de convite e das vantagens ganhas. Favoritos e histórico ficam só no seu celular. Os anúncios são exibidos pelo Google AdMob, que pode usar o identificador de publicidade do aparelho. Não vendemos seus dados. Você pode apagar sua conta e seus dados a qualquer momento em Mais, Apagar minha conta.</p></details>'+
+  '<p style="text-align:center;margin-top:14px">StreamBox versão 1.2</p></div>';
   bindAcct();if(sess)refreshStatus();
 }
 function render(){
@@ -262,12 +325,14 @@ function render(){
   if(ft.l){var im=document.createElement('img');im.src=ft.l;im.alt='';im.onerror=function(){im.remove()};h.appendChild(im)}
   h.insertAdjacentHTML('beforeend','<small>Em destaque</small><h2></h2><button class="btn">▶ Assistir</button>');
   h.querySelector('h2').textContent=ft.n;h.querySelector('.btn').onclick=function(){openWatch(ft)};m.appendChild(h);
+  if(tab==='i'&&hist.length){var hl=hist.filter(function(y){return !bad[y.u]});if(hl.length)m.appendChild(row('Continuar assistindo',hl))}
+  var nw=list.filter(function(x){return x.d&&Date.now()-x.d<6048e5});if(nw.length&&(tab==='i'||tab==='c'))m.appendChild(row('Novos canais',nw));
   var by={};list.forEach(function(x){(by[x.g]=by[x.g]||[]).push(x)});
   var ks=Object.keys(by).sort(function(a,b){var ia=ORD.indexOf(a),ib=ORD.indexOf(b);ia=ia<0?99:ia;ib=ib<0?99:ib;return ia-ib||by[b].length-by[a].length});
   ks.slice(0,14).forEach(function(k){if(by[k].length>1||ks.length<4)m.appendChild(row(k,by[k]))});
 }
 function openWatch(x){opens++;
-  cur=x;$('watch').style.display='block';$('err').textContent='';$('wt').textContent=x.n;$('wg').textContent=x.g;
+  cur=x;addHist(x);$('watch').style.display='block';$('err').textContent='';$('wt').textContent=x.n;$('wg').textContent=x.g;
   $('wf').textContent=favs.indexOf(x.u)>-1?'★ Favorito':'☆ Favoritar';
   var rec=items.filter(function(y){return y.u!==x.u&&!bad[y.u]&&y.t===x.t}).sort(function(a,b){return (b.g===x.g)-(a.g===x.g)}).slice(0,12);
   $('rec').innerHTML='';rec.forEach(function(y){var c=card(y);c.querySelector('.po').onclick=function(){openWatch(y)};c.querySelector('.fv').onclick=function(){toggleFav(y)};$('rec').appendChild(c)});
@@ -288,6 +353,7 @@ $('bk').onclick=function(){if(location.hash==='#watch')history.back();else close
 function setFs(on){document.body.classList.toggle('fs',on);try{if(window.Android&&Android.fullscreen)Android.fullscreen(on)}catch(e){}}
 window.exitFs=function(){setFs(false)};
 $('fs').onclick=function(){setFs(true)};$('fsx').onclick=function(){setFs(false)};
+$('rp').onclick=function(){if(!cur)return;var x=cur;bad[x.u]=1;save();if(sess)getTok().then(function(t){return sbf('/rest/v1/reports',{url:x.u,name:x.n},t)}).catch(function(){});$('err').textContent='Obrigado! Este canal foi escondido.'};
 $('wf').onclick=function(){if(cur){toggleFav(cur);$('wf').textContent=favs.indexOf(cur.u)>-1?'★ Favorito':'☆ Favoritar'}};
 $('q').oninput=function(){if(view!=='s')view='s';render()};
 window.adClosed=function(){var v=$('v');if($('watch').style.display==='block')v.play().catch(function(){})};
