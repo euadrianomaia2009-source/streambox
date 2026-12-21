@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -30,14 +32,25 @@ import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 
 public class MainActivity extends Activity {
-    // IDs de TESTE do Google. Para ganhar dinheiro, troque pelos IDs da sua conta AdMob.
-    private static final String BANNER_ID = "ca-app-pub-3940256099942544/6300978111";
-    private static final String INTER_ID = "ca-app-pub-3940256099942544/1033173712";
+    // IDs REAIS da conta AdMob do StreamBox.
+    private static final String REAL_BANNER_ID = "ca-app-pub-3261183041498111/9277138371";
+    private static final String REAL_INTER_ID = "ca-app-pub-3261183041498111/6531555538";
+    // IDs de TESTE do Google (seguros para testar no seu próprio celular).
+    private static final String TEST_BANNER_ID = "ca-app-pub-3940256099942544/6300978111";
+    private static final String TEST_INTER_ID = "ca-app-pub-3940256099942544/1033173712";
+    // true = anúncios de TESTE. Só mude para false quando a conta AdMob estiver aprovada
+    // e você for distribuir o app. Nunca toque nos seus próprios anúncios reais.
+    private static final boolean USE_TEST_ADS = true;
+    private static final String BANNER_ID = USE_TEST_ADS ? TEST_BANNER_ID : REAL_BANNER_ID;
+    private static final String INTER_ID = USE_TEST_ADS ? TEST_INTER_ID : REAL_INTER_ID;
+    private static final String MODO = USE_TEST_ADS ? "[TESTE] " : "[REAL] ";
 
     // Avisos de diagnóstico dos anúncios na tela. Coloque false quando tudo estiver certo.
     private static final boolean DEBUG_ADS = true;
     private String adMsg = "";
     private boolean adFree = false;
+    private final Handler hd = new Handler(Looper.getMainLooper());
+    private int bannerTry = 0, interTry = 0;
 
     private WebView web;
     private AdView adView;
@@ -59,14 +72,26 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.adClosed&&window.adClosed()", null);
     }
 
+    private void loadBanner() {
+        if (adView != null && !adFree) adView.loadAd(new AdRequest.Builder().build());
+    }
+
     private void loadInter() {
         InterstitialAd.load(this, INTER_ID, new AdRequest.Builder().build(),
                 new InterstitialAdLoadCallback() {
                     @Override
-                    public void onAdLoaded(InterstitialAd ad) { inter = ad; adMsg("Tela cheia carregou"); }
+                    public void onAdLoaded(InterstitialAd ad) {
+                        inter = ad; interTry = 0; adMsg(MODO + "Tela cheia carregou");
+                    }
 
                     @Override
-                    public void onAdFailedToLoad(LoadAdError e) { inter = null; adMsg("Tela cheia falhou: " + e.getCode() + " " + e.getMessage()); }
+                    public void onAdFailedToLoad(LoadAdError e) {
+                        inter = null;
+                        adMsg(MODO + "Tela cheia falhou: " + e.getCode() + " " + e.getMessage());
+                        if (interTry++ < 5) {
+                            hd.postDelayed(new Runnable() { public void run() { loadInter(); } }, 45000);
+                        }
+                    }
                 });
     }
 
@@ -162,14 +187,17 @@ public class MainActivity extends Activity {
 
         adView.setAdListener(new AdListener() {
             @Override
-            public void onAdLoaded() { adMsg("Banner carregou"); }
+            public void onAdLoaded() { bannerTry = 0; adMsg(MODO + "Banner carregou"); }
 
             @Override
             public void onAdFailedToLoad(LoadAdError e) {
-                adMsg("Banner falhou: " + e.getCode() + " " + e.getMessage());
+                adMsg(MODO + "Banner falhou: " + e.getCode() + " " + e.getMessage());
+                if (bannerTry++ < 5) {
+                    hd.postDelayed(new Runnable() { public void run() { loadBanner(); } }, 45000);
+                }
             }
         });
-        adView.loadAd(new AdRequest.Builder().build());
+        loadBanner();
         loadInter();
 
         WebSettings s = web.getSettings();
@@ -225,7 +253,7 @@ public class MainActivity extends Activity {
     protected void onResume() { super.onResume(); adView.resume(); }
 
     @Override
-    protected void onDestroy() { adView.destroy(); super.onDestroy(); }
+    protected void onDestroy() { hd.removeCallbacksAndMessages(null); adView.destroy(); super.onDestroy(); }
 
     @Override
     public void onBackPressed() {

@@ -6,10 +6,10 @@
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true"
         android:theme="@style/AppTheme">
-        <!-- ID de TESTE do Google. Troque pelo ID do seu app no AdMob. -->
+        <!-- ID real do app StreamBox no AdMob. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-3261183041498111~7325249100" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
