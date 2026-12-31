@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>StreamBox</title>
+<title>Box V5</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
 <style>
@@ -111,10 +111,25 @@ body.fs .vw{border-radius:0}
 .sk{height:170px;margin:0 16px 16px;border-radius:24px;background:linear-gradient(100deg,#1c1c20 30%,#4a2338 50%,#1c1c20 70%);background-size:200% 100%;animation:mv 1.2s linear infinite reverse}@keyframes mv{to{background-position:200% 0}}
 .pix{word-break:break-all;font-size:12px;color:#ff9a4d}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.sp{display:none}}
+
+:root{--a1:#ff3d9a;--a2:#ff9a4d}
+.rl{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.rl button{flex:none;border-radius:999px;padding:10px 16px;border:1px solid var(--bd);background:#1f1f24;color:#fff;font-size:14px}
+.rl button.g{background:linear-gradient(95deg,var(--a1),var(--a2));border:0}
+.rou{width:200px;height:200px;margin:8px auto;border-radius:50%;background:conic-gradient(var(--a1) 0 60deg,#2a2a30 0 120deg,var(--a2) 0 180deg,#2a2a30 0 240deg,#ff6b72 0 300deg,#2a2a30 0);border:6px solid #fff;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.fd{position:relative;height:calc(100vh - 230px);min-height:380px;border-radius:28px;background:linear-gradient(165deg,#2c2c31,#4a2338);display:flex;flex-direction:column;justify-content:space-between;padding:20px;overflow:hidden;touch-action:pan-y}
+.fd .flash{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#555 0 2px,#111 2px 5px);opacity:0;pointer-events:none}
+.fd .flash.on{opacity:.9;animation:tvf .3s steps(3) forwards}@keyframes tvf{to{opacity:0}}
+.bd{display:inline-block;border-radius:999px;padding:6px 12px;font-size:13px;background:#2a2a30;margin:4px 4px 0 0}
+.bd.on{background:linear-gradient(95deg,var(--a1),var(--a2));color:#121214;font-weight:700}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.hero{background:linear-gradient(150deg,var(--a1),var(--a2))!important}
+.nav button.on{background:linear-gradient(95deg,var(--a1),var(--a2))!important}
+.btn,.b2{background:linear-gradient(95deg,var(--a1),var(--a2))!important}
+@media(prefers-reduced-motion:reduce){.rou,.fd .flash{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div id="splash"><svg viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff3d9a"/><stop offset="1" stop-color="#ff9a4d"/></linearGradient></defs><rect width="100" height="100" rx="26" fill="#1c1c20"/><path d="M68 28H42C24 28 24 50 42 50H58C76 50 76 72 58 72H30" fill="none" stroke="url(#lg)" stroke-width="12" stroke-linecap="round"/></svg><h1>StreamBox</h1><p>Sua TV, do seu jeito</p><div class="lb"><i></i></div><small>Versão 1.5</small></div>
+<div id="splash"><svg viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff3d9a"/><stop offset="1" stop-color="#ff9a4d"/></linearGradient></defs><rect width="100" height="100" rx="26" fill="#1c1c20"/><path d="M68 28H42C24 28 24 50 42 50H58C76 50 76 72 58 72H30" fill="none" stroke="url(#lg)" stroke-width="12" stroke-linecap="round"/></svg><h1>Box V5</h1><p>Sua TV, do seu jeito</p><div class="lb"><i></i></div><small>Versão 1.5</small></div>
 <div id="home">
   <div class="sr"><span>🔍</span><input id="q" type="search" placeholder="Buscar no catálogo…"></div>
   <div class="tabs" id="tabs"></div>
@@ -225,7 +240,7 @@ function copyTxt(t){
 }
 function doShare(){
   var c=stat&&stat.invite_code;if(!c)return;
-  var t='Baixe o StreamBox e use meu código de convite: '+c;
+  var t='Baixe o Box V5 e use meu código de convite: '+c;
   try{if(window.Android&&Android.share){Android.share(t);return}}catch(e){}
   if(copyTxt(t)){accMsg=['ok','Texto copiado. É só colar numa conversa.'];render()}
 }
@@ -338,26 +353,83 @@ function row(title,list){
   var s=document.createElement('div');s.className='sec';var h=document.createElement('h3');h.textContent=title;s.appendChild(h);
   var r=document.createElement('div');r.className='rw';list.slice(0,20).forEach(function(x){r.appendChild(card(x))});s.appendChild(r);return s;
 }
+
+var seen=JSON.parse(localStorage.getItem('sb2_seen')||'{}');
+var MOODS=[['😂 Rir',/com[ée]dia|humor|comedy/i],['📼 Nostalgia',/cl[aá]ssic|retro|vintage/i],['🧸 Crianças',/infantil|kids|crian/i],['🍿 Cinema',/filme|movie|cinema/i],['💥 Ação',/a[cç][aã]o|action/i],['🎵 Música',/m[uú]sica|music/i],['🐉 Anime',/anime/i],['⚽ Esportes',/esporte|sport/i],['📰 Notícias',/not[ií]cia|news/i],['🌍 Explorar',/./],['😌 Relaxar',/document|natureza|nature/i],['💕 Romance',/romance|drama/i]];
+var mood=0,feedI=0,sleepT=null;
+var TEMAS=[['Pôr do sol','#ff3d9a','#ff9a4d'],['Uva','#d08cff','#ff8ad8'],['Limão','#d8ff4f','#5cf08a'],['Fogo','#ff6a4d','#ffd23f']];
+function applyTema(){var t=TEMAS[+(localStorage.getItem('sb2_tema')||0)]||TEMAS[0];document.documentElement.style.setProperty('--a1',t[1]);document.documentElement.style.setProperty('--a2',t[2])}
+function pick(l){return l[Math.floor(Math.random()*l.length)]}
+function spin(){var l=getList();if(!l.length)return;var r=$('rou');if(r)r.style.transform='rotate('+(1440+Math.floor(Math.random()*360))+'deg)';setTimeout(function(){openWatch(pick(l))},1200)}
+function homeExtras(list){
+  var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;gap:12px';
+  var sp=document.createElement('button');sp.className='btn';sp.textContent='🎡 Roleta: me surpreenda';sp.onclick=spin;
+  var rr=document.createElement('div');rr.className='rou';rr.id='rou';
+  var h=document.createElement('h3');h.textContent='Qual é o clima?';
+  var rl=document.createElement('div');rl.className='rl';
+  MOODS.forEach(function(md,i){var b=document.createElement('button');b.textContent=md[0];if(i===mood)b.className='g';b.onclick=function(){mood=i;render()};rl.appendChild(b)});
+  d.appendChild(sp);d.appendChild(rr);d.appendChild(h);d.appendChild(rl);
+  var re=MOODS[mood][1];var ms=list.filter(function(x){return re.test(x.g+' '+x.n)});
+  if(ms.length)d.appendChild(row('Para este clima',ms));
+  var top={};hist.forEach(function(y){var c=cat(y.g);top[c]=(top[c]||0)+1});
+  var tc=Object.keys(top).sort(function(a,b){return top[b]-top[a]})[0];
+  var pv=tc?list.filter(function(x){return cat(x.g)===tc}):list;
+  if(pv.length)d.appendChild(row('Para você',pv));
+  return d;
+}
+var _ow=openWatch;
+openWatch=function(x){seen[cat(x.g)]=1;localStorage.setItem('sb2_seen',JSON.stringify(seen));return _ow(x)};
+function feed(){
+  var l=getList();var m=$('main');m.innerHTML='';
+  var t=document.createElement('h2');t.textContent='Ao vivo';t.style.margin='0';m.appendChild(t);
+  if(!l.length){m.insertAdjacentHTML('beforeend','<div class="empty">Nenhum canal para mostrar ainda.</div>');return}
+  feedI=Math.max(0,Math.min(feedI,l.length-1));var x=l[feedI];
+  var f=document.createElement('div');f.className='fd';
+  f.innerHTML='<div class="flash" id="fl"></div><div style="display:flex;justify-content:space-between;align-items:center"><b>● Ao vivo</b><button class="bd" id="sl">⏱ Dormir</button></div><b id="fn" style="text-align:center;font-size:22px"></b><div style="display:flex;justify-content:space-between;align-items:center"><b><span id="fx"></span><br><span style="font-weight:400">↑ Deslize</span></b><button class="btn" id="fp" style="min-height:44px">▶ Assistir</button></div>';
+  f.querySelector('#fn').textContent=x.n;f.querySelector('#fx').textContent=x.g;
+  m.appendChild(f);
+  var go2=function(dir){feedI=Math.max(0,Math.min(l.length-1,feedI+dir));var fl=$('fl');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');setTimeout(feed,150)};
+  var y0=null;f.addEventListener('touchstart',function(e){y0=e.touches[0].clientY},{passive:true});
+  f.addEventListener('touchend',function(e){if(y0===null)return;var dy=e.changedTouches[0].clientY-y0;y0=null;if(Math.abs(dy)>50)go2(dy<0?1:-1)});
+  $('fp').onclick=function(){openWatch(x)};
+  var sl=$('sl');sl.onclick=function(){var mins=+(prompt('Desligar em quantos minutos? (15, 30 ou 60)','30')||0);if(!mins)return;clearTimeout(sleepT);sleepT=setTimeout(function(){try{$('v').pause()}catch(e){}},mins*60000);sl.textContent='⏱ '+mins+' min'};
+  var hint=document.createElement('div');hint.className='empty';hint.style.fontSize='12px';hint.textContent='Toque em ▶ para assistir. Deslize para cima ou para baixo para trocar de canal.';m.appendChild(hint);
+}
+function album(){
+  var l=['Comédia','Infantil','Clássicos','Anime','Música','Esportes','Cinema','Notícias','Ação'];
+  var got=Object.keys(seen);var ok=function(s){return got.some(function(g){return g.toLowerCase().indexOf(s.toLowerCase().slice(0,5))>-1})};
+  var n=l.filter(ok).length;
+  return '<div><h3>Álbum do explorador</h3><p>Conheça categorias e ganhe selos. '+n+' de '+l.length+'.</p><div class="grid3" style="margin-top:10px">'+l.map(function(s){return '<div class="bd '+(ok(s)?'on':'')+'" style="text-align:center;margin:0;padding:14px 6px">'+s+'</div>'}).join('')+'</div></div>';
+}
+function temas(){
+  var cur=+(localStorage.getItem('sb2_tema')||0);
+  return '<div><h3>Temas</h3><p>Escolha as cores do seu app.</p>'+TEMAS.map(function(t,i){return '<button class="b2 '+(i===cur?'':'sec2')+'" data-tema="'+i+'" style="width:100%;margin-top:8px;background:linear-gradient(95deg,'+t[1]+','+t[2]+');color:#121214">'+t[0]+(i===cur?' ✓':'')+'</button>'}).join('')+'</div>';
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tema]');if(b){localStorage.setItem('sb2_tema',b.dataset.tema);applyTema();render()}});
+applyTema();
+
 function more(){
   var hn=hist.filter(function(y){return !bad[y.u]}).length;
   $('main').innerHTML='<div class="mo"><p class="am '+accMsg[0]+'">'+esc(accMsg[1])+'</p>'+acct()+
   '<div><h3>Minha atividade</h3><p>Assistidos recentemente: '+hn+' '+(hn===1?'canal':'canais')+'. Eles aparecem em "Continuar assistindo" na tela Início.</p><div class="ac" style="margin-top:10px"><button id="bhc" class="b2 sec2">Limpar histórico</button></div></div>'+
+  album()+temas()+
   premCard()+
   acct2()+
-  '<details><summary>Termos de uso</summary><p>O StreamBox organiza e reproduz listas de canais públicas e gratuitas disponíveis na internet. O app não hospeda nem produz esses conteúdos, que pertencem aos seus respectivos donos. Alguns canais podem sair do ar a qualquer momento. Ao usar o app, você concorda em assistir apenas conteúdos que tem direito de acessar.</p></details>'+
-  '<details><summary>Política de privacidade</summary><p>Para criar sua conta, o StreamBox guarda seu e-mail e uma senha protegida (criptografada), além do seu código de convite e das vantagens ganhas. Favoritos e histórico ficam só no seu celular. Pagamentos por Pix são processados pelo Mercado Pago, que recebe seu e-mail e os dados do pagamento. Os anúncios são exibidos pelo Google AdMob, que pode usar o identificador de publicidade do aparelho. Não vendemos seus dados. Você pode apagar sua conta e seus dados a qualquer momento em Mais, Apagar minha conta.</p></details>'+
-  '<p style="text-align:center;margin-top:14px">StreamBox versão 1.5</p></div>';
+  '<details><summary>Termos de uso</summary><p>O Box V5 é um aplicativo para organizar e reproduzir conteúdos aos quais você tem direito de acesso. O app não produz nem distribui conteúdos próprios. Ao usar o app, você concorda em acessar apenas conteúdos autorizados.</p></details>'+
+  '<details><summary>Política de privacidade</summary><p>Para criar sua conta, o Box V5 guarda seu e-mail e uma senha protegida (criptografada), além do seu código de convite e das vantagens ganhas. Favoritos e histórico ficam só no seu celular. Pagamentos por Pix são processados pelo Mercado Pago, que recebe seu e-mail e os dados do pagamento. Os anúncios são exibidos pelo Google AdMob, que pode usar o identificador de publicidade do aparelho. Não vendemos seus dados. Você pode apagar sua conta e seus dados a qualquer momento em Mais, Apagar minha conta.</p></details>'+
+  '<p style="text-align:center;margin-top:14px">Box V5 versão 1.5</p></div>';
   bindAcct();if(sess)refreshStatus();
 }
 function render(){
   $('tabs').innerHTML='';
   if(view==='h'||view==='s'){TABS.forEach(function(t){var b=document.createElement('button');b.textContent=t[1];if(t[0]===tab)b.className='on';b.onclick=function(){tab=t[0];view='h';render()};$('tabs').appendChild(b)})}
   $('nav').innerHTML='';
-  [['h','🏠','Início'],['s','🔎','Buscar'],['f','⭐','Favoritos'],['m','☰','Mais']].forEach(function(n){
+  [['h','🏠','Início'],['x','📺','Feed'],['f','⭐','Favoritos'],['m','☰','Mais']].forEach(function(n){
     var b=document.createElement('button');b.innerHTML='<b>'+n[1]+'</b>'+n[2];if(view===n[0])b.className='on';
-    b.onclick=function(){view=n[0];if(n[0]==='h'&&tab==='f')tab='i';if(n[0]==='f')tab='f';if(n[0]==='s'){$('q').value='';tab='i'}render();if(n[0]==='s')$('q').focus()};$('nav').appendChild(b)});
+    b.onclick=function(){view=n[0];if(n[0]==='h'&&tab==='f')tab='i';if(n[0]==='f')tab='f';if(n[0]==='x')tab='i';render()};$('nav').appendChild(b)});
   var m=$('main');m.innerHTML='';
   if(view==='m'){more();return}
+  if(view==='x'){feed();return}
   var list=getList(),q=$('q').value.trim();
   if(q){if(!list.length){m.innerHTML='<div class="empty">Nada encontrado no catálogo para “'+q.replace(/[<>&]/g,'')+'”.</div>';return}
     var g=document.createElement('div');g.className='grid';list.slice(0,60).forEach(function(x){g.appendChild(card(x))});m.appendChild(g);return}
@@ -367,6 +439,7 @@ function render(){
   if(ft.l){var im=document.createElement('img');im.src=ft.l;im.alt='';im.onerror=function(){im.remove()};h.appendChild(im)}
   h.insertAdjacentHTML('beforeend','<small>Em destaque</small><h2></h2><button class="btn">▶ Assistir</button>');
   h.querySelector('h2').textContent=ft.n;h.querySelector('.btn').onclick=function(){openWatch(ft)};m.appendChild(h);
+  if(tab==='i'){m.appendChild(homeExtras(list))}
   if(tab==='i'&&hist.length){var hl=hist.filter(function(y){return !bad[y.u]});if(hl.length)m.appendChild(row('Continuar assistindo',hl))}
   var nw=list.filter(function(x){return x.d&&Date.now()-x.d<6048e5});if(nw.length&&(tab==='i'||tab==='c'))m.appendChild(row('Novos canais',nw));
   var by={};list.forEach(function(x){(by[x.g]=by[x.g]||[]).push(x)});
